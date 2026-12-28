@@ -9,7 +9,8 @@ Open `index.html` in a browser. There is nothing to install or build.
 ## Files
 
 - `index.html`: the page, styles and game logic
-- `scene.js`: the animated world (sky shader, campus, balloon, particles)
+- `campus.js`: the nine landmarks on the route, from the Big House to Lurie Tower
+- `scene.js`: the animated world (sky shader, balloon, travel, particles)
 - `questions.js`: every prompt and its accepted answers
 
 ## Add or fix answers
