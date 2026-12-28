@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Rare Blue trivia</title>
+<meta name="claude:search" content="Rare Blue is a daily trivia game about the University of Michigan and Ann Arbor. Players get seven open-ended prompts with 25 seconds each, and rarer correct answers score more and light up a bell tower at dusk. Blue sky with a maize question card. Similar to Krillion, Pointless and other rare-answer quizzes; unofficial fan game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Rokkitt:wght@700;800&display=swap">
+<style>
+:root{color-scheme:light;--blue:#00274c;--maize:#ffcb05;--ink:#00213f;--pale:#fff4c4}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--blue) linear-gradient(#00274c,#1d5490 58%,#7fa9cf) no-repeat;color:#fff;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Rokkitt,Rockwell,Georgia,serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+[hidden]{display:none!important}
+.wrap{max-width:1080px;margin:auto;min-height:100vh;min-height:100svh;padding:16px 16px 0;display:grid;grid-template:auto 1fr/minmax(76px,34%) minmax(0,1fr);column-gap:clamp(14px,4vw,56px)}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+header b{font:800 28px/1 Rokkitt,Rockwell,serif}
+#tower{align-self:end;position:sticky;bottom:0;width:100%;height:min(82svh,720px);display:block}
+main{align-self:center;padding-block:20px 36px}
+.card{background:var(--maize);color:var(--ink);border-radius:18px;padding:clamp(18px,3.4vw,36px)}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(25px,4.2vw,38px)}
+p{margin:12px 0}
+button{font:700 16px/1.2 Figtree,system-ui,sans-serif;min-height:48px;padding:10px 20px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button.alt{background:none;color:var(--ink)}
+button:hover{background:#0b4478;color:#fff}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}.card :focus-visible{outline-color:#1d5490}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+input{font:600 18px Figtree,system-ui,sans-serif;flex:1 1 180px;min-height:52px;padding:8px 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.meta{display:flex;justify-content:space-between;font-weight:700;margin-bottom:10px}
+.bar{height:10px;border-radius:5px;background:#d9a900;overflow:hidden;margin:16px 0 0}
+.bar i{display:block;height:100%;background:var(--ink);transform-origin:left}
+#msg{min-height:1.5em;font-weight:700;margin:12px 0 0}
+.big{font-size:clamp(60px,12vw,104px)}
+.res{list-style:none;padding:0;margin:18px 0 0}
+.res li{border-top:1px solid #a88300;padding:9px 0}
+.res div{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+summary{cursor:pointer;min-height:32px;padding-top:4px;font-size:15px}
+.all{font-size:15px;margin:4px 0}
+footer{background:var(--blue);padding:18px 16px;font-size:14px;text-align:center}
+footer p{max-width:70ch;margin:auto}
+.win{transition:fill-opacity .6s}
+@media(max-width:560px){.wrap{column-gap:12px;grid-template-columns:72px minmax(0,1fr)}#tower{height:min(74svh,560px)}.card{padding:18px 16px}}
+@media(prefers-reduced-motion:reduce){.win{transition:none}}
+</style></head><body>
+<div class="wrap">
+<header><b>Rare Blue</b><span id="stat"></span></header>
+<svg id="tower" viewBox="42 0 116 700" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Bell tower with seven floors that light up as you score"></svg>
+<main>
+<section class="card" id="home">
+<h1>Think like a Wolverine. Answer like nobody else.</h1>
+<p>Seven Michigan prompts, 25 seconds each. Any correct answer scores, but the rarer it is, the more points you get. Wrong guesses are free until time runs out.</p>
+<div class="row"><button id="daily"></button><button id="practice" class="alt">Practice round</button></div>
+</section>
+<section class="card" id="play" hidden>
+<div class="meta"><span id="where"></span><span id="secs" aria-hidden="true"></span></div>
+<h2 id="q"></h2>
+<div class="bar"><i id="fill"></i></div>
+<form id="form" class="row" autocomplete="off"><input id="ans" aria-label="Your answer" placeholder="Type an answer" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button>Lock it in</button><button type="button" id="skip" class="alt">Skip</button></form>
+<p id="msg" role="status"></p>
+</section>
+<section class="card" id="after" hidden>
+<div class="meta"><span id="acat"></span><span id="arun"></span></div>
+<div class="big" id="pts"></div><h2 id="atext"></h2><p id="amore"></p>
+<div class="row"><button id="next"></button></div>
+</section>
+<section class="card" id="end" hidden>
+<div class="meta"><span id="etitle"></span><span id="estreak"></span></div>
+<div class="big" id="total"></div><p id="everdict"></p>
+<div class="row"><button id="share">Copy result</button><button id="again" class="alt">Practice round</button></div>
+<ol class="res" id="res"></ol>
+</section>
+</main></div>
+<footer><p>An unofficial fan game, not affiliated with or endorsed by the University of Michigan. Rarity points are our own estimates, not player data. Facts checked December 2026.</p></footer>
+<script src="questions.js"></script>
+<script>{
+const POINTS=[15,40,70,100], LABEL=['Common answer','Nice pull','Rare','Very rare'], SECS=25, EPOCH=Date.UTC(2026,11,28);
+const $=i=>document.getElementById(i);
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9 ]/g,'').trim().replace(/^the /,'').replace(/ /g,'');
+const Q={};
+for(const b of BANK){const list=[];b.a.forEach((t,tier)=>t.split(';').forEach(x=>{const n=x.split('=');list.push({name:n[0],tier,keys:n.map(norm)})}));Q[b.id]={...b,list}}
+const cats=[...new Set(BANK.map(b=>b.cat))];
+
+function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]}
+function match(q,text){const k=norm(text);if(!k)return null;
+ let hit=q.list.find(x=>x.keys.includes(k));if(hit)return hit;
+ let best=99;for(const x of q.list)for(const y of x.keys){const max=y.length>=9?2:y.length>=5?1:0;if(max&&Math.abs(y.length-k.length)<=max){const d=dist(k,y);if(d<=max&&d<best){best=d;hit=x}}}
+ return hit||null}
+function rng(s){return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const today=()=>{const d=new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5)+1};
+const mod=(a,n)=>(a%n+n)%n;
+function dailySet(day){const block=Math.floor((day-1)/3),r=rng(block*7919+17),picks=cats.map(c=>shuffle(BANK.filter(b=>b.cat===c),r)[mod(day-1,3)].id);return shuffle(picks,rng(day*104729))}
+const practiceSet=()=>shuffle(cats.map(c=>shuffle(BANK.filter(b=>b.cat===c),Math.random)[0].id),Math.random);
+
+const KEY='rareblue1';let store={};try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}};
+let g=null,timer=0,deadline=0;
+const score=r=>r.reduce((s,x)=>s+x.p,0);
+
+function tower(res=[],left=1){
+ const w=[...Array(7)].map((_,i)=>{const y=596-i*52,p=res[i]?.p||0;return [72,94,116].map(x=>`<rect x="${x}" y="${y}" width="12" height="34" fill="#17375a"/><rect class="win" x="${x}" y="${y}" width="12" height="34" fill="#ffcb05" fill-opacity="${p?(.3+p/143).toFixed(2):0}"/>`).join('')}).join('');
+ const a=(1-left)*2*Math.PI,hx=100+17*Math.sin(a),hy=208-17*Math.cos(a);
+ $('tower').innerHTML=`<path d="M0 700v-34q30-26 58-8t52-10 90 12v40z" fill="#12395f"/>
+<path d="M100 26l34 62H66z" fill="#5d8f86"/><path d="M100 26l34 62h-24z" fill="#42706a"/><path d="M100 8v20" stroke="#ffcb05" stroke-width="3"/>
+<path d="M62 88h76v84H62z" fill="#e6d9bd"/><path d="M122 88h16v84h-16z" fill="#bda988"/>
+${[72,94,116].map(x=>`<path d="M${x} 166v-54a6 6 0 0112 0v54z" fill="#17375a"/><path d="M${x+1} 146q5-20 10 0z" fill="#d9a441"/>`).join('')}
+<path d="M56 172h88v10H56z" fill="#f4ead2"/><path d="M60 182h80v488H60z" fill="#dccdae"/><path d="M130 182h10v488h-10z" fill="#b09c7b"/>
+<path d="M66 240v424M89 240v424M111 240v424M133 240v424" stroke="#f4ead2" stroke-width="4"/>
+<circle cx="100" cy="208" r="23" fill="#00274c"/><circle cx="100" cy="208" r="20" fill="#fff"/><path d="M100 208L${hx} ${hy}" stroke="#00274c" stroke-width="3.5" stroke-linecap="round" id="hand"/>
+${w}<path d="M44 656h112v44H44z" fill="#cbb994"/><path d="M140 656h16v44h-16z" fill="#a08c6b"/><path d="M88 700v-26a12 12 0 0124 0v26z" fill="#17375a"/>
+<path d="M0 700v-14q24-14 40 0zM160 700q18-20 40-8v8z" fill="#0b2c4e"/>`}
+function hand(left){const a=(1-left)*2*Math.PI;$('hand')?.setAttribute('d',`M100 208L${100+17*Math.sin(a)} ${208-17*Math.cos(a)}`)}
+function show(id){for(const s of ['home','play','after','end'])$(s).hidden=s!==id}
+function keep(){if(g){if(g.mode==='daily')store.daily=g;else store.practice=g.res.length<7?g:null;save()}}
+
+function home(){clearInterval(timer);g=null;show('home');tower();
+ const d=store.daily,t=today();$('daily').textContent=d?.day===t?(d.res.length>6?"See today's result":"Continue today's game"):"Play today's seven";
+ $('stat').textContent=store.best?`Best ${store.best}`:`Game ${t}`}
+function start(mode){const t=today();
+ g=mode==='daily'?(store.daily?.day===t?store.daily:{mode,day:t,ids:dailySet(t),res:[]}):{mode,ids:practiceSet(),res:[]};
+ g.res.length>6?finish():ask()}
+function ask(){const q=Q[g.ids[g.res.length]];show('play');tower(g.res);
+ $('stat').textContent=`${score(g.res)} points`;$('where').textContent=`${q.cat}, ${g.res.length+1} of 7`;$('q').textContent=q.q;$('ans').value='';$('msg').textContent='';$('ans').focus();
+ deadline=Date.now()+SECS*1000;clearInterval(timer);timer=setInterval(tick,100);tick()}
+function tick(){const l=Math.max(0,deadline-Date.now());$('secs').textContent=Math.ceil(l/1000)+'s';$('fill').style.transform=`scaleX(${l/SECS/1000})`;hand(l/SECS/1000);
+ if(!l){const h=match(Q[g.ids[g.res.length]],$('ans').value);settle(h)}}
+function settle(h){clearInterval(timer);const q=Q[g.ids[g.res.length]];
+ g.res.push({p:h?POINTS[h.tier]:0,a:h?h.name:'',t:h?h.tier:-1});keep();show('after');tower(g.res);
+ $('stat').textContent=`${score(g.res)} points`;$('acat').textContent=q.cat;$('arun').textContent=`${g.res.length} of 7`;
+ $('pts').textContent=h?`+${POINTS[h.tier]}`:'0';$('atext').textContent=h?`${h.name}. ${LABEL[h.tier]}.`:'No answer this time.';
+ const top=q.list.filter(x=>x.tier===3&&x!==h);
+ $('amore').textContent=top.length?`${h?.tier===3?'Also worth 100':'Worth 100'}: ${shuffle(top,Math.random).slice(0,3).map(x=>x.name).join(', ')}.`:'';
+ $('next').textContent=g.res.length>6?'See your score':'Next prompt';$('next').focus()}
+function finish(){const s=score(g.res);
+ if(g.mode==='daily'&&!g.done){g.done=1;store.streak=store.last===g.day-1?(store.streak||0)+1:1;store.last=g.day;store.best=Math.max(store.best||0,s)}
+ keep();show('end');tower(g.res);
+ $('stat').textContent=store.best?`Best ${store.best}`:'';$('etitle').textContent=g.mode==='daily'?`Daily game ${g.day}`:'Practice round';
+ $('estreak').textContent=g.mode==='daily'?`Streak: ${store.streak} ${store.streak===1?'day':'days'}`:'';
+ $('total').textContent=s;$('share').textContent='Copy result';
+ $('everdict').textContent='out of 700. '+(s>=520?'You know this place better than the squirrels do.':s>=350?'Strong round. The bells are ringing for you.':s>=180?'Solid start. Go one layer more obscure next time.':'Everyone starts at orientation. Try a practice round.')+(g.mode==='daily'?' A new set arrives at midnight.':'');
+ const ol=$('res');ol.textContent='';
+ g.res.forEach((r,i)=>{const q=Q[g.ids[i]],li=document.createElement('li'),d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span'),de=document.createElement('details'),su=document.createElement('summary');
+  a.textContent=r.a||'No answer';b.textContent=r.p;d.append(a,b);su.textContent=q.q;de.append(su);
+  [3,2,1,0].forEach(t=>{const p=document.createElement('p');p.className='all';p.textContent=`${POINTS[t]} points: ${q.list.filter(x=>x.tier===t).map(x=>x.name).join(', ')}`;de.append(p)});li.append(d,de);ol.append(li)})}
+
+$('daily').onclick=()=>start('daily');$('practice').onclick=$('again').onclick=()=>start('practice');
+$('next').onclick=()=>g.res.length>6?finish():ask();
+$('skip').onclick=()=>settle(null);
+$('form').onsubmit=e=>{e.preventDefault();if($('play').hidden)return;const v=$('ans').value;if(!v.trim())return;const h=match(Q[g.ids[g.res.length]],v);if(h)settle(h);else{$('msg').textContent=`“${v.trim()}” isn't on our list. Try again.`;$('ans').select()}};
+$('share').onclick=async()=>{const t=`Rare Blue ${g.mode==='daily'?'#'+g.day:'practice'}: ${score(g.res)}/700\n${g.res.map(r=>['⬛','⬜','🟦','🟨','🔔'][r.t+1]).join('')}`;
+ try{await navigator.clipboard.writeText(t);$('share').textContent='Copied'}catch{$('share').textContent='Copy was blocked'}};
+document.querySelector('header b').onclick=home;
+const boot=d=>{if(d?.g){g=d.g;g.res.length>6?finish():ask()}else home()};
+window.claude?.hot?.snapshot?.(()=>({g}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+window.RB={Q,match,dailySet,norm};
+}</script></body></html>
