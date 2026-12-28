@@ -9,6 +9,7 @@ Open `index.html` in a browser. There is nothing to install or build.
 ## Files
 
 - `index.html`: the page, styles and game logic
+- `scene.js`: the animated world (sky shader, campus, balloon, particles)
 - `questions.js`: every prompt and its accepted answers
 
 ## Add or fix answers
