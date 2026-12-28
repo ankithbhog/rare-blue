@@ -21,7 +21,7 @@ Each prompt in `questions.js` has four groups of answers, from common to very ra
 'Mosher-Jordan=mojo;Bursley'
 ```
 
-The daily game picks one prompt from each of the 7 categories and expects 3 prompts per category. To add more, also update the two `3`s in `dailySet` in `index.html`.
+To add a prompt, copy an existing `{cat:..., id:..., q:..., a:[...]}` block, give it a new `id`, and keep one of the 7 existing category names. No other code needs to change. The daily game picks one prompt from each category, so adding a new category name would break it.
 
 Rarity points are hand-set estimates, not player data.
 
