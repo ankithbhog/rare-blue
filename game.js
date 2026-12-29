@@ -525,6 +525,72 @@ class Boombox
 }
 
 
+//////////////////////////// player count
+
+/*
+GoatCounter keeps the number since github pages cant save anything.
+Every browser counts once, the first time they start a game.
+Only runs on the real site so testing doesnt mess it up.
+*/
+
+class HeadCount
+{
+    constructor()
+    {
+        this.site = 'https://rareblue.goatcounter.com';
+        this.page = encodeURIComponent('/player');
+        this.live = location.hostname === 'ankithbhog.github.io';
+    }
+
+    // true if it went through
+    async addMe()
+    {
+        if(!this.live)
+        {
+            return false;
+        }
+
+        try
+        {
+            // ns = dont merge people on the same wifi
+            let link = this.site + '/count?p=' + this.page + '&t=Player&ns=true&rnd=' + Math.random();
+            await fetch(link, { mode: 'no-cors', keepalive: true });
+            return true;
+        }
+        catch
+        {
+            return false;
+            // ad blocker prob, try again next game
+        }
+    }
+
+    // number comes back as text like "1,204", empty if theres nothing to show
+    async total()
+    {
+        if(!this.live)
+        {
+            return '';
+        }
+
+        try
+        {
+            let answer = await fetch(this.site + '/counter/' + this.page + '.json');
+            if(!answer.ok)
+            {
+                return '';
+            }
+
+            let data = await answer.json();
+            return String(data.count || '');
+        }
+        catch
+        {
+            return '';
+        }
+    }
+}
+
+
 //////////////////////////// the game
 
 class Skipper
@@ -533,6 +599,7 @@ class Skipper
     {
         this.questions = loadQuestions();
         this.boombox = new Boombox();
+        this.headCount = new HeadCount();
         this.save = this.loadSave();
         this.boombox.muted = Boolean(this.save.mute);
 
@@ -761,9 +828,36 @@ class Skipper
         }
     }
 
+    async showPlayers()
+    {
+        let total = await this.headCount.total();
+
+        if(total === '' || total === '0')
+        {
+            return;
+        }
+
+        grab('players').textContent = total + (total === '1' ? ' player' : ' players') + ' so far. ';
+    }
+
+    async countPlayer()
+    {
+        if(this.save.counted)
+        {
+            return;
+        }
+
+        this.save.counted = true;
+        // set it first so 2 quick clicks dont count twice
+
+        this.save.counted = await this.headCount.addMe();
+        this.writeSave();
+    }
+
     start(mode)
     {
         this.boombox.wakeUp();
+        this.countPlayer();
         let day = todayNumber();
 
         if(mode === 'practice')
@@ -1378,6 +1472,7 @@ class Skipper
     boot()
     {
         this.goHome();
+        this.showPlayers();
     }
 }
 
