@@ -1,28 +1,58 @@
 # Rare Blue
 
-A daily trivia game about the University of Michigan and Ann Arbor. Seven prompts, 25 seconds each, and the rarer your correct answer, the more points you get.
+Trivia game about umich and Ann Arbor. 7 prompts a day, 25 seconds each, and the rarer your answer the farther north you fly. Starts at the Big House, ends at Lurie Tower.
 
-## Play it locally
+## Play it
 
-Open `index.html` in a browser. There is nothing to install or build.
+Open `index.html` in a browser, nothing to install.
 
 ## Files
 
-- `index.html`: the page, styles and game logic
-- `campus.js`: the nine landmarks on the route, from the Big House to Lurie Tower
-- `scene.js`: the animated world (sky shader, balloon, travel, particles)
-- `questions.js`: every prompt and its accepted answers
+- `index.html`: the page
+- `style.css`: how it looks
+- `questions.js`: all the questions and answers
+- `game.js`: the rules, scoring, timer, sound, saving
+- `campus.js`: draws the buildings
+- `scene.js`: draws the sky, the balloon and everything moving
 
-## Add or fix answers
+## Points
 
-Each prompt in `questions.js` has four groups of answers, from common to very rare, worth 15, 40, 70 and 100 points. Separate answers with `;` and add other spellings with `=`:
+Same as Krillion.
+
+| Points | Name | What it means |
+|---|---|---|
+| 10 | Campus tour | everybody says it |
+| 15 | Overthinker | feels rare but isnt |
+| 30 | Local | pretty normal |
+| 60 | Insider | uncommon |
+| 85 | Townie | really uncommon |
+| 100 | Legend | almost nobody says it |
+
+How rare each answer is, is a guess. Its not from real players.
+
+## Adding questions
+
+Copy one of the blocks in `questions.js` and change it:
 
 ```js
-'Mosher-Jordan=mojo;Bursley'
+{
+    cat: 'Campus',
+    id: 'studyspots',
+    q: 'Name a good place to study on campus.',
+    answers: {
+        10: 'Shapiro Library=ugli;Hatcher Library=hatcher',
+        15: 'Law Library',
+        30: 'Michigan Union=union',
+        60: 'Ross=ross school of business',
+        85: 'Kelsey Museum',
+        100: 'Music Library',
+    }
+},
 ```
 
-To add a prompt, copy an existing `{cat:..., id:..., q:..., a:[...]}` block, give it a new `id`, and keep one of the 7 existing category names. No other code needs to change. The daily game picks one prompt from each category, so adding a new category name would break it.
-
-Rarity points are hand-set estimates, not player data.
+- `;` goes between answers, `=` adds another spelling
+- `id` has to be new
+- `cat` has to be one of the 7 already there, a new one breaks the daily game
+- you can leave out a point value if nothing fits
 
 Unofficial fan game, not affiliated with or endorsed by the University of Michigan.
