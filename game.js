@@ -1254,19 +1254,9 @@ class Skipper
         fit();
     }
 
-    // saved is only there if the page reloaded in the middle of a game
-    boot(saved)
+    boot()
     {
-        if(saved && saved.trip)
-        {
-            this.trip = saved.trip;
-            Scene.state.alt = this.score();
-            this.next();
-        }
-        else
-        {
-            this.goHome();
-        }
+        this.goHome();
     }
 }
 
@@ -1274,16 +1264,4 @@ class Skipper
 //////////////////////////// go
 
 const skipper = new Skipper();
-
-// only exists on the claude version, keeps your game when the page updates
-const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ trip: skipper.trip }));
-
-if(hot?.ready)
-{
-    hot.ready(saved => skipper.boot(saved));
-}
-else
-{
-    skipper.boot(hot?.data);
-}
+skipper.boot();
