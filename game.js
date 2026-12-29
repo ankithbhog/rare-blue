@@ -83,6 +83,7 @@ function squish(text)
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/&/g, 'and')
+        .replace(/#/g, 'sharp')
         .replace(/[^a-z0-9 ]/g, '')
         .trim()
         .replace(/^the /, '')
@@ -126,6 +127,12 @@ function typoCount(a, b)
 // long words get 2 typos, short ones get none
 function typosAllowed(word)
 {
+    // eecs 280 is not a typo of eecs 281
+    if(/[0-9]/.test(word))
+    {
+        return 0;
+    }
+
     if(word.length >= 9)
     {
         return 2;
@@ -137,6 +144,69 @@ function typosAllowed(word)
     }
 
     return 0;
+}
+
+/*
+Opinion questions only. Breaks a sentence into plain words so
+"the buses are late" and "bus late" look the same.
+*/
+
+const FILLER = ['the', 'a', 'an', 'my', 'your', 'their', 'his', 'her', 'to', 'of', 'is', 'are', 'was', 'be', 'being', 'and', 'so', 'really', 'always'];
+
+function plainWords(text)
+{
+    let words = text.toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f'’]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+        .split(' ');
+
+    let plain = [];
+
+    for(let word of words)
+    {
+        if(word === '' || FILLER.includes(word))
+        {
+            continue;
+        }
+
+        // chop the ending off, sleeping -> sleep
+        if(word.length > 4)
+        {
+            word = word.replace(/(ing|ed|es|s|e)$/, '').replace(/y$/, 'i').replace(/(.)\1$/, '$1');
+        }
+        else if(word.length === 4)
+        {
+            word = word.replace(/s$/, '');
+        }
+
+        plain.push(word);
+    }
+
+    return plain;
+}
+
+// most words in common wins, but every word of the answer has to be there
+function findLoose(question, text)
+{
+    let said = plainWords(text);
+    let best = null;
+    let mostWords = 0;
+
+    for(const answer of question.list)
+    {
+        for(const words of answer.words)
+        {
+            if(words.length > mostWords && words.every(word => said.includes(word)))
+            {
+                mostWords = words.length;
+                best = answer;
+            }
+        }
+    }
+
+    return best;
 }
 
 function findAnswer(question, text)
@@ -156,7 +226,17 @@ function findAnswer(question, text)
         }
     }
 
-    // 2 close enough
+    // 2 said it in a longer way
+    if(question.loose)
+    {
+        let answer = findLoose(question, text);
+        if(answer)
+        {
+            return answer;
+        }
+    }
+
+    // 3 close enough
     let closest = null;
     let fewest = Infinity;
 
@@ -202,11 +282,11 @@ function loadQuestions()
             for(const chunk of line.split(';'))
             {
                 let names = chunk.split('=');
-                list.push({ name: names[0], tier: tier, spellings: names.map(squish) });
+                list.push({ name: names[0], tier: tier, spellings: names.map(squish), words: names.map(plainWords) });
             }
         }
 
-        questions[card.id] = { id: card.id, cat: card.cat, q: card.q, list: list };
+        questions[card.id] = { id: card.id, cat: card.cat, q: card.q, loose: card.loose, list: list };
     }
 
     return questions;
@@ -228,38 +308,79 @@ function categories()
     return [...new Set(BANK.map(card => card.cat))];
 }
 
+// splits the bank up by category, every pile shuffled
+function makePiles(random)
+{
+    let piles = [];
+
+    for(const cat of categories())
+    {
+        piles.push(shuffled(BANK.filter(card => card.cat === cat), random));
+    }
+
+    return piles;
+}
+
 /*
-One from each category. Goes in blocks of 3 days so you dont see
-a question twice in the same block.
+Takes 7 cards from 7 different piles.
+If a pile has as many cards as there are days left it has to go now,
+or it wont be able to finish. After that bigger piles get picked more.
+*/
+
+function dealDay(piles, daysLeft, random)
+{
+    let picks = [];
+    let open = piles.filter(pile => pile.length > 0);
+
+    while(picks.length < PROMPTS)
+    {
+        let pile = open.find(p => p.length >= daysLeft);
+
+        if(!pile)
+        {
+            let tickets = open.flatMap(p => p.map(() => p));
+            pile = tickets[Math.floor(random() * tickets.length)];
+        }
+
+        picks.push(pile.pop().id);
+        open = open.filter(p => p !== pile);
+    }
+
+    return shuffled(picks, random);
+}
+
+/*
+A season is however many days it takes to go through the whole bank,
+so you dont see a question twice until the next season.
 */
 
 function dailySet(day)
 {
-    let block = Math.floor((day - 1) / 3);
-    let spot = ((day - 1) % 3 + 3) % 3;
-    let random = seededRandom(block * 7919 + 17);
-    let picks = [];
+    let seasonLength = Math.floor(BANK.length / PROMPTS);
+    let season = Math.floor((day - 1) / seasonLength);
+    let spot = day - 1 - season * seasonLength;
+    let random = seededRandom(season * 7919 + 17);
+    let piles = makePiles(random);
 
-    for(const cat of categories())
+    // the bank might not split evenly, a few sit out this season
+    for(let extra = BANK.length - seasonLength * PROMPTS; extra > 0; --extra)
     {
-        let pile = shuffled(BANK.filter(card => card.cat === cat), random);
-        picks.push(pile[spot].id);
+        piles.sort((a, b) => b.length - a.length);
+        piles[0].pop();
     }
 
-    return shuffled(picks, seededRandom(day * 104729));
+    let picks = [];
+    for(let i = 0; i <= spot; ++i)
+    {
+        picks = dealDay(piles, seasonLength - i, random);
+    }
+
+    return picks;
 }
 
 function practiceSet()
 {
-    let picks = [];
-
-    for(const cat of categories())
-    {
-        let pile = shuffled(BANK.filter(card => card.cat === cat), Math.random);
-        picks.push(pile[0].id);
-    }
-
-    return shuffled(picks, Math.random);
+    return dealDay(makePiles(Math.random), Infinity, Math.random);
 }
 
 

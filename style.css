@@ -807,6 +807,11 @@ summary
 
 @media (max-height: 480px)
 {
+    #route
+    {
+        margin-block: 6px 12px;
+    }
+
     #msg
     {
         margin: 4px 0 0;
@@ -819,7 +824,8 @@ summary
 
     #panel h2
     {
-        font-size: 24px;
+        font-size: 20px;
+        line-height: 1.2;
     }
 
     header

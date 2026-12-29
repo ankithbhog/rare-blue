@@ -52,7 +52,9 @@ Copy one of the blocks in `questions.js` and change it:
 
 - `;` goes between answers, `=` adds another spelling
 - `id` has to be new
-- `cat` has to be one of the 7 already there, a new one breaks the daily game
-- you can leave out a point value if nothing fits
+- `cat` can be one thats already there or a new one, just dont let one category get bigger than 1/7 of the bank
+- add `loose: true` under `q` if its an opinion question, then "the bus is always late" counts as Bus
+- you can leave out a point value if nothing fits, but keep a 100 so 700 is possible
+- adding questions reshuffles the upcoming days
 
 Unofficial fan game, not affiliated with or endorsed by the University of Michigan.
